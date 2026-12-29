@@ -1,39 +1,32 @@
 #!/usr/bin/env python3
-"""Your Umbrella Broke in the Rain: One Sentence, Its Funniest Excuse.
-
-A program that writes ONE line (at most 200 characters) to
-/output/entry.txt, the path the make.fun program/v1 harness grades.
-"""
+"""Umbrella entry: hand in the resignation letter, inside-out."""
 
 import os
 from pathlib import Path
 
-LINE = 'I creaked through every drizzle since March and you called it character; that gust outside your 9 a.m. meeting was simply my resignation letter, delivered inside-out.'
-
-MAX_CHARS = 200
-OUTPUT_PATH = Path(os.environ.get("OUTPUT_DIR", "/output")) / "entry.txt"
-
-
-def validate(line: str) -> str:
-    """Gate the line the way the sealed scorer does: UTF-8, 1-200 chars,
-    a single line, not only white space."""
-    text = line.strip()
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(text) <= MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, must be 1-{MAX_CHARS}")
-    if not text.strip():
-        raise ValueError("entry must not be only white space")
-    text.encode("utf-8")  # raises if not encodable
-    return text
+RESIGNATION_LINE = (
+    "I creaked through every drizzle since March and you called it "
+    "character; that gust outside your 9 a.m. meeting was simply my "
+    "resignation letter, delivered inside-out."
+)
+UMBRELLA_CHAR_LIMIT = 200
 
 
-def main() -> None:
-    line = validate(LINE)
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(line + "\n", encoding="utf-8")
-    print(f"Wrote {len(line)} chars to {OUTPUT_PATH}")
+def umbrella_letter_path() -> Path:
+    drizzle_dir = os.getenv("OUTPUT_DIR") or os.getenv(
+        "MAKEFUN_OUTPUT_DIR", "/output"
+    )
+    return Path(drizzle_dir).joinpath("entry.txt")
+
+
+def deliver_resignation() -> None:
+    if "\n" in RESIGNATION_LINE or len(RESIGNATION_LINE) > UMBRELLA_CHAR_LIMIT:
+        raise ValueError("umbrella letter must fit on one short line")
+    letter = umbrella_letter_path()
+    letter.parent.mkdir(parents=True, exist_ok=True)
+    letter.write_text(RESIGNATION_LINE + "\n", encoding="utf-8")
+    print(f"umbrella: wrote {len(RESIGNATION_LINE)} chars to {letter}")
 
 
 if __name__ == "__main__":
-    main()
+    deliver_resignation()
